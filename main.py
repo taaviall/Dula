@@ -519,6 +519,6 @@ class Statistika_frame(customtkinter.CTkFrame):
         self.canvas.draw() # Joonistab uue canvase
 
 
+
 app = App()
 app.mainloop()
-
