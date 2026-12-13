@@ -217,10 +217,11 @@ class Harjumused_ülevaade_frame(customtkinter.CTkFrame):
         # Salvestab aasta ja kuu, hetkel ainult praegused
         self.aasta = datetime.today().strftime('%Y')
         self.kuu = datetime.today().strftime('%m')
+        self.kuud = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
         
         self.päeva_labelid = []  # Tekitab tühja listi, kuhu tekitan päevade widgetid kalendris
         
-        # Ülemine valikriba: aasta, kuu ja harjumuse valikuga
+        # Ülemine valikriba: aasta, kuu ja harjumuse ja kuu valikuga
         self.päis = customtkinter.CTkFrame(self, fg_color="transparent")
         self.päis.grid(row=0, column=0, columnspan=8, sticky="ew", padx=20, pady=(10, 0))
         self.päis.grid_columnconfigure(0, weight=1)
@@ -231,8 +232,17 @@ class Harjumused_ülevaade_frame(customtkinter.CTkFrame):
         self.harjumus_valik = customtkinter.CTkOptionMenu(self.päis, values=["-"], command=self.muuda_harjumus)
         self.harjumus_valik.grid(row=0, column=1, sticky="ew")
         
+        self.kuu_valik = customtkinter.CTkOptionMenu(self.päis, values=self.kuud, command=self.muuda_kuu)
+        self.kuu_valik.grid(row=0, column=2, sticky="ew")
+        self.kuu_valik.set(self.kuu)
+        
         # Loob kalendri ja kontrollib mis päevadel valitud harjumus on täidetud
         self.nädalapäevad()
+        self.uuenda_päevad_nädalas()
+        
+    def muuda_kuu(self, valik):
+        self.kuu = valik
+        self.kuu_valik.set(str(int(self.kuu)))
         self.uuenda_päevad_nädalas()
         
     # 
@@ -251,14 +261,15 @@ class Harjumused_ülevaade_frame(customtkinter.CTkFrame):
             # Puhastab akna vanadest widgetitest
             for label in self.päeva_labelid:
                 label.destroy()
-            self.päeva_labelid.clear()
-            
+            self.päeva_labelid.clear()            
             # tekitab uued widgetid, salvestab rea ja veeru eraldi, et saaks seda positsioneerida
             for rida, nädal in enumerate(nädalad, start=2):
                 for veerg, päev in enumerate(nädal, start=1):
+                    # tekitab widgetid ilma .grid()-ita
                     if päev != 0:
-                        # tekitab widgetid ilma .grid()-ita
-                        if harjumus.kas_täidetud(self.harjumus_valik.get(), self.aasta+"-"+self.kuu+"-"+str(päev)):
+                        #claude antud koodijupp, mis formaadib kuud ja päevad X -> 0X formaati, kui need on ühekohalised
+                        kuupäev = f"{int(self.aasta)}-{int(self.kuu):02d}-{päev:02d}"
+                        if harjumus.kas_täidetud(self.harjumus_valik.get(), kuupäev):
                             uus_label = customtkinter.CTkLabel(self, text=str(päev), fg_color="green")
                         else:
                             uus_label = customtkinter.CTkLabel(self, text=str(päev), fg_color="red")
