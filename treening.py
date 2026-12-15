@@ -1,7 +1,7 @@
 # "import" toob kasutusele teise faili või teegi. Siin võtame teegist datetime
 # ainult ühe asja: klassi datetime, millega saab kuupäevi kontrollida.
-from datetime import datetime
-import data
+from datetime import datetime 
+import andmebaas
 
 
 # ------------------------------------------------------------------
@@ -13,7 +13,7 @@ import data
 # {"kuupaev": "2026-11-07", "harjutus": "Squat", "raskus": 60.0,
 #  "kordused": 5, "seeriad": 3, "kommentaar": ""}
 # Sõnastikust väärtuse küsimiseks kirjutame nime nurksulgudes: treening["raskus"]
-treeningute_list = []
+treeningute_list = andmebaas.lae_treeningud()
 
 
 # ------------------------------------------------------------------
@@ -80,6 +80,7 @@ def lisa_treening(kuupäev, harjutus, raskus, kordused, seeriad, kommentaar):
         "seeriad": seeriad,
         "kommentaar": kommentaar
     }
+    treening["id"] = andmebaas.lisa_treening(kuupäev, treening["harjutus"], raskus, kordused, seeriad, kommentaar)
     treeningute_list.append(treening)
 
     # 6. Sorteerib listi kuupäeva järgi nii, et uuemad treeningud on listi alguses.
@@ -105,6 +106,7 @@ def kustuta_treening(index):
     teine on 1 jne. Akna nimekirjas on treeningud samas järjekorras kui siin
     listis, seepärast on kasutaja valitud rea number sama mis koht listis.
     """
+    andmebaas.kustuta_treening(treeningute_list[index]["id"])
     del treeningute_list[index] # del kustutab listist selle koha
 
 
