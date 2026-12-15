@@ -1,18 +1,19 @@
 # "import" toob kasutusele teise faili või teegi. Siin võtame teegist datetime
 # ainult ühe asja: klassi datetime, millega saab kuupäevi kontrollida.
 from datetime import datetime 
+import andmebaas
 
 # ------------------------------------------------------------------
 # ANDMED
 # ------------------------------------------------------------------
 
 # Harjumuste nimede list, näiteks ["Reading", "Water"]
-harjumuste_list = []
+harjumuste_list = andmebaas.lae_harjumused()
 
 # Täidetud harjumuste list. Iga kirje on paar [harjumuse nimi, kuupäev], näiteks
 # ["Reading", "2026-11-07"] tähendab: "7. novembril loeti".
 # Kui sellist paari listis pole, siis sel päeval harjumust ei täidetud.
-täidetud_list = []
+täidetud_list = andmebaas.lae_täidetud()
 
 
 # ------------------------------------------------------------------
@@ -33,6 +34,7 @@ def lisa_harjumus(nimi):
         return "Selline harjumus on juba olemas."
 
     harjumuste_list.append(nimi)
+    andmebaas.lisa_harjumus(nimi)
     return ""
 
 
@@ -48,6 +50,7 @@ def kustuta_harjumus(nimi):
     global täidetud_list
 
     harjumuste_list.remove(nimi) # remove kustutab listist selle väärtuse
+    andmebaas.kustuta_harjumus(nimi)
 
     # Teeme uue listi, kuhu paneme ainult TEISTE harjumuste kirjed.
     # Nii kaovad kustutatud harjumuse kirjed ära ega jää "orbudena" alles.
@@ -71,8 +74,10 @@ def vaheta_täidetud(nimi, kuupäev):
     """
     if kas_täidetud(nimi, kuupäev):
         täidetud_list.remove([nimi, kuupäev])
+        andmebaas.eemalda_täidetud(nimi, kuupäev)
     else:
         täidetud_list.append([nimi, kuupäev])
+        andmebaas.lisa_täidetud(nimi, kuupäev)
 
 
 def kas_kuupäev_korras(kuupäev):
