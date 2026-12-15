@@ -1,6 +1,7 @@
 # "import" toob kasutusele teise faili või teegi. Siin võtame teegist datetime
 # ainult ühe asja: klassi datetime, millega saab kuupäevi kontrollida.
-from datetime import datetime 
+from datetime import datetime
+import data
 
 
 # ------------------------------------------------------------------

@@ -6,6 +6,7 @@ import calendar
 import harjumus
 import treening
 import statistika2
+import data
 
 
 customtkinter.set_appearance_mode("Dark")
@@ -136,7 +137,7 @@ class Harjumused_täna_frame(customtkinter.CTkFrame):
         
     def kustuta_nupp__event(self):
         # Kui selline harjumus on listis, siis see kustutatakse, kui ei ole tuleb placeholder teksti asemele veateade
-        if self.entry.get().strip() in harjumus.harjumuste_list:
+        if self.entry.get().strip() in data.harjumuste_list():
             harjumus.kustuta_harjumus(self.entry.get().strip())
             self.entry.delete(0, "end")
             self.focus()
@@ -149,20 +150,18 @@ class Harjumused_täna_frame(customtkinter.CTkFrame):
         
                 
     def lisa_harjumus(self, event=None):
-        # Kui harjumuse välja pole midagi kirjutatud, ei tee funktsioon midagi
         nimi = self.entry.get().strip()
         if not nimi:
             return
 
-        # Võrdleb kas harjumus on juba olemas, kui on, muudab entry placeholder teksti veateateks, kui ei ole, lisab listi
-        if nimi.lower() in [h.lower() for h in harjumus.harjumuste_list]:
-            self.entry.delete(0, "end")
-            self.focus()
-            self.entry.configure(placeholder_text="See harjumus on juba olemas!", placeholder_text_color="red")
+        veateade = harjumus.lisa_harjumus(nimi)   # kontrollib ja salvestab
+
+        self.entry.delete(0, "end")
+        self.focus()
+
+        if veateade:   # tekst pole tühi, järelikult midagi läks valesti
+            self.entry.configure(placeholder_text=veateade, placeholder_text_color="red")
         else:
-            harjumus.harjumuste_list.append(nimi)
-            self.entry.delete(0, "end")
-            self.focus()
             self.entry.configure(placeholder_text="Sisesta harjumuse nimi", placeholder_text_color=self.vaikimisi_värv)
             self.joonista_harjumused()
             
@@ -175,12 +174,12 @@ class Harjumused_täna_frame(customtkinter.CTkFrame):
         # Hävitab vanad widgetid ja loob uued listi järgi
         for widget in self.kõik_harjumused_frame.winfo_children():
             widget.destroy()
-
+        
         # Tekitab listi rows[(index, harjumuse_nimi)]
-        rows = list(enumerate(harjumus.harjumuste_list))
+        rows = data.harjumuste_list()
         
         # tekitab igas rows harjumuse nime ja nupu, mis kutsub välja muuda_kas_tehtud()
-        for row, (index, (name)) in enumerate(rows):
+        for row, name in enumerate(rows):
             name_label = customtkinter.CTkLabel(self.kõik_harjumused_frame, text=name, anchor="w")
             name_label.grid(row=row, column=0, padx=(5, 10), pady=2, sticky="ew")
 
@@ -191,12 +190,11 @@ class Harjumused_täna_frame(customtkinter.CTkFrame):
         # Hävitab vanad widgetid ja loob uued listi järgi
         for widget in self.tehtud_harjumused_frame.winfo_children():
             widget.destroy()
-        
-        # Tekitab listi rows[(index, harjumuse_nimi)]
-        rows = list(enumerate(harjumus.täidetud_list))
 
-        # tekitab igas rows harjumuse nime ja nupu, mis kutsub välja muuda_kas_tehtud()
-        for row, (index, (name, time)) in enumerate(rows):
+        täna = datetime.today().strftime('%Y-%m-%d')
+        rows = [nimi for nimi, kuupäev in data.täitmiste_list() if kuupäev == täna]
+
+        for row, name in enumerate(rows):
             name_label = customtkinter.CTkLabel(self.tehtud_harjumused_frame, text=name, anchor="w")
             name_label.grid(row=row, column=0, padx=(5, 10), pady=2, sticky="ew")
 
@@ -301,7 +299,7 @@ class Harjumused_ülevaade_frame(customtkinter.CTkFrame):
         # Kui praegu valitud harjumust enam listis pole, valib esimese
         if self.harjumus_valik.get() not in harjumused:
             self.harjumus_valik.set(harjumused[0])
-            self.uuenda_päevad_nädalas()
+        self.uuenda_päevad_nädalas()
 
         # Toob frame nähtavale
         super().tkraise()
@@ -530,6 +528,6 @@ class Statistika_frame(customtkinter.CTkFrame):
         self.canvas.draw() # Joonistab uue canvase
 
 
-
+data.init_db()
 app = App()
 app.mainloop()

@@ -2,6 +2,7 @@ from datetime import date, datetime, timedelta
 
 import harjumus
 import treening
+import data
 
 # Kõik graafikufunktsioonid saavad esimese argumendina "ax", ehk joonistusala,
 # mis asub Statistika_frame'i sees. Nad tagastavad "" kui kõik õnnestus,
@@ -94,7 +95,7 @@ def näita_harjumuste_graafikut(ax):
     for nimi in harjumus.anna_harjumused():
         # Loeme kokku, mitu päeva viimase 30 päeva jooksul harjumus täidetud on
         loendur = 0
-        for kirje_nimi, kirje_kuupäev in harjumus.täidetud_list:
+        for kirje_nimi, kirje_kuupäev in data.täitmiste_list():
             # Tekstide võrdlus töötab kuupäevadega, sest need on kujul AAAA-KK-PP.
             if kirje_nimi == nimi and kirje_kuupäev >= algus_kuupäev:
                 loendur += 1
