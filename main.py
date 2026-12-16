@@ -1,7 +1,7 @@
 import customtkinter
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
-from datetime import datetime
+from datetime import datetime, date, timedelta
 import calendar
 import harjumus
 import treening
@@ -24,6 +24,107 @@ matplotlib.rcParams.update({
 })
 
 customtkinter.set_appearance_mode("Dark") 
+
+KÕIK_HARJUMUSED = "Kõik harjumused"
+
+def tänane_tekst():
+    return datetime.today().strftime("%d.%m.%Y")
+
+
+class Kuupäeva_valija(customtkinter.CTkToplevel):
+    def __init__(self, parent, algne_tekst, nupp, tagasikutse):
+        super().__init__(parent)
+        self.title("Vali kuupäev")
+        self.resizable(False, False)
+        self.configure(fg_color="#052659")
+        self.tagasikutse = tagasikutse
+
+
+        iso = treening.loe_kuupäev(algne_tekst)
+        if iso:
+            valitud = datetime.strptime(iso, "%Y-%m-%d").date()
+        else:
+            valitud = date.today()
+        self.valitud = valitud
+        self.aasta = valitud.year
+        self.kuu = valitud.month
+
+        # Päis: eelmine kuu, kuu nimi, järgmine kuu
+        päis = customtkinter.CTkFrame(self, fg_color="transparent")
+        päis.grid(row=0, column=0, padx=10, pady=(10, 5), sticky="ew")
+        päis.grid_columnconfigure(1, weight=1)
+        customtkinter.CTkButton(päis, text="◀", width=32, command=lambda: self.liigu(-1)).grid(row=0, column=0)
+        self.kuu_label = customtkinter.CTkLabel(päis, text="", font=("Arial", 16))
+        self.kuu_label.grid(row=0, column=1)
+        customtkinter.CTkButton(päis, text="▶", width=32, command=lambda: self.liigu(1)).grid(row=0, column=2)
+
+        # Päevade ruudustik
+        self.ruudustik = customtkinter.CTkFrame(self, fg_color="#5483B3", corner_radius=8)
+        self.ruudustik.grid(row=1, column=0, padx=10, pady=5)
+
+        # Kiirnupud
+        kiir = customtkinter.CTkFrame(self, fg_color="transparent")
+        kiir.grid(row=2, column=0, padx=10, pady=(5, 10), sticky="ew")
+        kiir.grid_columnconfigure((0, 1), weight=1)
+        customtkinter.CTkButton(kiir, text="Täna", command=lambda: self.vali(date.today())).grid(row=0, column=0, padx=(0, 5), sticky="ew")
+        customtkinter.CTkButton(kiir, text="Eile", command=lambda: self.vali(date.today() - timedelta(days=1))).grid(row=0, column=1, padx=(5, 0), sticky="ew")
+
+        self.joonista()
+
+        # Paneme akna nupu alla ja teeme selle modaalseks (kuni suletud, ei saa peaaknaga tegeleda)
+        self.update_idletasks()
+        self.geometry(f"+{nupp.winfo_rootx()}+{nupp.winfo_rooty() + nupp.winfo_height() + 5}")
+        self.transient(parent.winfo_toplevel())
+        self.after(150, self.fookusta)
+
+    def fookusta(self):
+        try:
+            self.lift()
+            self.focus_force()
+            self.grab_set()
+        except Exception:
+            pass
+
+    def liigu(self, samm):
+        self.kuu += samm
+        if self.kuu < 1:
+            self.kuu = 12
+            self.aasta -= 1
+        elif self.kuu > 12:
+            self.kuu = 1
+            self.aasta += 1
+        self.joonista()
+
+    def vali(self, päev):
+        self.tagasikutse(päev)
+        self.destroy()
+
+    def joonista(self):
+        for widget in self.ruudustik.winfo_children():
+            widget.destroy()
+        kuud = ["Jaanuar", "Veebruar", "Märts", "Aprill", "Mai", "Juuni", "Juuli",
+                "August", "September", "Oktoober", "November", "Detsember"]
+        self.kuu_label.configure(text=f"{kuud[self.kuu - 1]} {self.aasta}")
+
+        for veerg, nimi in enumerate(("E", "T", "K", "N", "R", "L", "P")):
+            customtkinter.CTkLabel(self.ruudustik, text=nimi, text_color="#021024", width=36).grid(row=0, column=veerg, padx=2, pady=(6, 2))
+
+        täna = date.today()
+        for rida, nädal in enumerate(calendar.monthcalendar(self.aasta, self.kuu), start=1):
+            for veerg, päev in enumerate(nädal):
+                if päev == 0:
+                    continue
+                see_päev = date(self.aasta, self.kuu, päev)
+                if see_päev == self.valitud:
+                    värv = "#3B8ED0"
+                elif see_päev == täna:
+                    värv = "#2E7D32"
+                else:
+                    värv = "#052659"
+                customtkinter.CTkButton(self.ruudustik, text=str(päev), width=36, height=30,
+                                        fg_color=värv, hover_color="#3B8ED0",
+                                        command=lambda p=see_päev: self.vali(p)
+                                        ).grid(row=rida, column=veerg, padx=2, pady=2)
 
 #-----------------------
 #Pea akna ülesehitus
@@ -244,8 +345,9 @@ class Harjumused_ülevaade_frame(customtkinter.CTkFrame):
         self.kuu_valik.grid(row=0, column=2, sticky="ew")
         self.kuu_valik.set(self.kuu)
 
-        self.harjumus_valik = customtkinter.CTkOptionMenu(self.päis, values=["-"], command=self.muuda_harjumus, text_color="#C1E8FF")
+        self.harjumus_valik = customtkinter.CTkOptionMenu(self.päis, values=[KÕIK_HARJUMUSED], command=self.muuda_harjumus, text_color="#C1E8FF")
         self.harjumus_valik.grid(row=0, column=1, sticky="ew")
+        self.harjumus_valik.set(KÕIK_HARJUMUSED)
         
         self.kaart = customtkinter.CTkFrame(self, fg_color="#5483B3", corner_radius=10)
         self.kaart.grid(row=1, column=0, sticky="nsew", padx=20, pady=20)
@@ -286,10 +388,25 @@ class Harjumused_ülevaade_frame(customtkinter.CTkFrame):
                     if päev != 0:
                         # tekitab widgetid ilma .grid()-ita
                         kuupäev = f"{int(self.aasta)}-{int(self.kuu):02d}-{päev:02d}"
-                        if harjumus.kas_täidetud(self.harjumus_valik.get(), kuupäev):
-                            uus_label = customtkinter.CTkLabel(self.kaart, text=str(päev), fg_color="#2E7D32")
+                        valik = self.harjumus_valik.get()
+                        lisa = {}   # lisaseaded labelile (nt tekstivärv)
+
+                        if valik == KÕIK_HARJUMUSED:
+                            # Kõik harjumused korraga: roheline = kõik tehtud, kollane = osa tehtud, punane = ühtegi pole
+                            kõik = harjumus.anna_harjumused()
+                            tehtud = sum(1 for h in kõik if harjumus.kas_täidetud(h, kuupäev))
+                            if kõik and tehtud == len(kõik):
+                                värv = "#2E7D32"
+                            elif tehtud > 0:
+                                värv = "#D4A72C"
+                                lisa["text_color"] = "#021024"   # tume tekst, et kollasel loetav oleks
+                            else:
+                                värv = "#B5524F"
                         else:
-                            uus_label = customtkinter.CTkLabel(self.kaart, text=str(päev), fg_color="#B5524F")
+                            # Üks harjumus: roheline = tehtud, punane = tegemata
+                            värv = "#2E7D32" if harjumus.kas_täidetud(valik, kuupäev) else "#B5524F"
+
+                        uus_label = customtkinter.CTkLabel(self.kaart, text=str(päev), fg_color=värv, **lisa)
                             
                         #Tekitab widgetitile .grid()-i
                         uus_label.grid(row=rida, column=veerg, sticky="nsew", padx=2, pady=2)
@@ -303,21 +420,17 @@ class Harjumused_ülevaade_frame(customtkinter.CTkFrame):
                     
     def tkraise(self):
         # Koostab listi kõikidest harjumuste nimedest
-        harjumused = []
+        harjumused = [KÕIK_HARJUMUSED]
         for harjumus1 in harjumus.anna_harjumused():
             if harjumus1 not in harjumused:
                 harjumused.append(harjumus1)
-
-        # Kui harjumusi pole, näitab ainult "-"
-        if len(harjumused) == 0:
-            harjumused = ["-"]
 
         # Uuendab rippmenüü valikud
         self.harjumus_valik.configure(values=harjumused)
 
         # Kui praegu valitud harjumust enam listis pole, valib esimese
         if self.harjumus_valik.get() not in harjumused:
-            self.harjumus_valik.set(harjumused[0])
+            self.harjumus_valik.set(KÕIK_HARJUMUSED)
         self.uuenda_päevad_nädalas()
 
         # Toob frame nähtavale
@@ -343,6 +456,12 @@ class Treening_frame(customtkinter.CTkFrame):
         #Salvestusel tekkivate errorite kuvamise label
         self.viga_label = customtkinter.CTkLabel(self, text="", text_color="red")
         self.viga_label.grid(row=3, column=0, columnspan=6, pady=(0, 10))
+
+        kuupäev_frame = customtkinter.CTkFrame(self, fg_color="transparent", width=100, height=28)
+        kuupäev_frame.grid(row=0, column=0, padx=20, pady=(20, 10), sticky="ew")
+        kuupäev_frame.grid_columnconfigure(0, weight=1)
+        kuupäev_frame.grid_rowconfigure(0, weight=1)
+
         
         # Tekitab tekstiväljad
         self.kuupäev_entry = customtkinter.CTkEntry(self, placeholder_text="Kuupäev")
@@ -428,7 +547,15 @@ class Treening_frame(customtkinter.CTkFrame):
         self.focus()
         self.check_input()
         self.kuupäev_entry.delete(0, "end")
-        self.kuupäev_entry.insert(0, datetime.today().strftime('%Y-%m-%d'))
+        self.kuupäev_entry.insert(0, tänane_tekst())
+
+    def ava_kalender(self):
+        Kuupäeva_valija(self, self.kuupäev_entry.get(), self.kalender_nupp, self.pane_kuupäev)
+
+    def pane_kuupäev(self, päev):
+        self.kuupäev_entry.delete(0, "end")
+        self.kuupäev_entry.insert(0, päev.strftime("%d.%m.%Y"))
+        self.check_input()
         
     def kustuta_nupp_event(self):
         # Kustutab valitud checkboxidega harjutused, uuendab ajaloo frame, kustutab valiku harjutuse väljalt

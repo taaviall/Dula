@@ -1,7 +1,9 @@
 # "import" toob kasutusele teise faili või teegi. Siin võtame teegist datetime
 # ainult ühe asja: klassi datetime, millega saab kuupäevi kontrollida.
-from datetime import datetime 
+from datetime import datetime, date, timedelta
+import re
 import andmebaas
+
 
 
 # ------------------------------------------------------------------
@@ -29,6 +31,30 @@ def anna_kuupäev(treening):
     """
     return treening["kuupäev"]
 
+
+def loe_kuupäev(tekst):
+    tekst = tekst.strip().lower()
+    täna = date.today()
+
+    if tekst in ("täna", "tana"):
+        return täna.isoformat()
+    if tekst == "eile":
+        return (täna - timedelta(days=1)).isoformat()
+
+    for vorming in ("%Y-%m-%d", "%d.%m.%Y", "%d.%m.%y", "%d/%m/%Y", "%d-%m-%Y"):
+        try:
+            return datetime.strptime(tekst, vorming).date().isoformat()
+        except ValueError:
+            pass
+
+    vaste = re.fullmatch(r"(\d{1,2})[./](\d{1,2})\.?", tekst)
+    if vaste:
+        try:
+            return date(täna.year, int(vaste.group(2)), int(vaste.group(1))).isoformat()
+        except ValueError:
+            return None
+    return None
+
     
 
 def lisa_treening(kuupäev, harjutus, raskus, kordused, seeriad, kommentaar):
@@ -39,14 +65,9 @@ def lisa_treening(kuupäev, harjutus, raskus, kordused, seeriad, kommentaar):
     Kui midagi on valesti, tagastab veateate teksti, mida aken kasutajale näitab.
     """
 
-    # 1. Kuupäeva kontroll.
-    # try/except tähendab: "proovi seda, ja kui tuleb viga, tee hoopis teist".
-    # strptime proovib teksti kuupäevaks muuta. Kui tekst pole kujul AAAA-KK-PP,
-    # tekib ValueError ja programm läheb except-ossa, mitte ei jookse kokku.
-    try:
-        datetime.strptime(kuupäev, "%Y-%m-%d")
-    except ValueError:
-        return "Viga: Kuupäev pole korrektses vormingus. Kasutage vormingut 'YYYY-MM-DD'."
+    kuupäev = loe_kuupäev(kuupäev)
+    if kuupäev is None:
+        return "Viga: Kuupäev pole arusaadav. Kasuta näiteks 16.12.2026, 16.12 või vali kalendrist"
 
 # 2. Harjutuse nime kontroll. strip() kustutab tühikud nime algusest ja lõpust.
     if harjutus.strip() == "":
