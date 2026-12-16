@@ -1,3 +1,33 @@
+"""
+PROJEKTI NIMI: Dula
+
+AUTORID:
+- Kaarel Karukäpp
+- Taavi All
+
+PROJEKTI KIRJELDUS:
+Dula on rakendus, mis võimaldab kasutajal hallata
+oma igapäevaseid harjumusi ja treeninguid,
+salvestada andmeid ning jälgida oma edusamme
+statistika abil.
+
+PROGRAMMI KÄIVITAMINE:
+1. Veendu, et arvutisse on paigaldatud Python.
+2. Ava projekti kaust terminalis.
+3. Paigalda vajalikud teegid, kui need pole olemas.
+4. Käivita programm käsuga:
+
+   python main.py
+   või
+   py main.py
+
+KASUTAMINE:
+Programmi kaudu saab lisada ja hallata harjumusi,
+registreerida treeninguid ning vaadata statistikat.
+
+"""
+
+
 import customtkinter
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
@@ -25,66 +55,72 @@ matplotlib.rcParams.update({
 
 customtkinter.set_appearance_mode("Dark") 
 
-KÕIK_HARJUMUSED = "Kõik harjumused"
+KÕIK_HARJUMUSED = "Kõik harjumused" # rippmenüü valik, mis näitab kõiki harjumusi korraga
 
+# Tagastab tänase kuupäeva tekstina kujul PP.KK.AAAA, näiteks "16.12.2026"
 def tänane_tekst():
     return datetime.today().strftime("%d.%m.%Y")
 
-
+#Kuupäeva valimise kalender (hüpikaken)
 class Kuupäeva_valija(customtkinter.CTkToplevel):
+    """Väike kalendriaken kuupäeva valimiseks."""
+    # parent = aken, mille peale see avatakse; algne_tekst = kuupäev, mis väljal praegu on;
+    # nupp = widget, mille alla aken paigutatakse; tagasikutse = funktsioon, mida kutsutakse valitud kuupäevaga
     def __init__(self, parent, algne_tekst, nupp, tagasikutse):
         super().__init__(parent)
         self.title("Vali kuupäev")
-        self.resizable(False, False)
+        self.resizable(False, False)       # akna suurust ei saa muuta
         self.configure(fg_color="#052659")
-        self.tagasikutse = tagasikutse
+        self.tagasikutse = tagasikutse     # salvestame, et vali() saaks seda hiljem välja kutsuda
 
-
+        # Püüame väljal oleva teksti kuupäevaks tõlkida; kui ei õnnestu, kasutame tänast päeva
         iso = treening.loe_kuupäev(algne_tekst)
         if iso:
             valitud = datetime.strptime(iso, "%Y-%m-%d").date()
         else:
             valitud = date.today()
-        self.valitud = valitud
-        self.aasta = valitud.year
-        self.kuu = valitud.month
+        self.valitud = valitud             # praegu esile tõstetud päev
+        self.aasta = valitud.year          # kalendris näidatav aasta
+        self.kuu = valitud.month           # kalendris näidatav kuu
 
         # Päis: eelmine kuu, kuu nimi, järgmine kuu
         päis = customtkinter.CTkFrame(self, fg_color="transparent")
         päis.grid(row=0, column=0, padx=10, pady=(10, 5), sticky="ew")
-        päis.grid_columnconfigure(1, weight=1)
+        päis.grid_columnconfigure(1, weight=1)   # keskmine veerg (kuu nimi) võtab vaba ruumi
         customtkinter.CTkButton(päis, text="◀", width=32, command=lambda: self.liigu(-1)).grid(row=0, column=0)
         self.kuu_label = customtkinter.CTkLabel(päis, text="", font=("Arial", 16))
         self.kuu_label.grid(row=0, column=1)
         customtkinter.CTkButton(päis, text="▶", width=32, command=lambda: self.liigu(1)).grid(row=0, column=2)
 
-        # Päevade ruudustik
+        # Päevade ruudustik (selle sisu joonistab joonista())
         self.ruudustik = customtkinter.CTkFrame(self, fg_color="#5483B3", corner_radius=8)
         self.ruudustik.grid(row=1, column=0, padx=10, pady=5)
 
-        # Kiirnupud
+        # Kiirnupud "Täna" ja "Eile", mis valivad kohe vastava päeva
         kiir = customtkinter.CTkFrame(self, fg_color="transparent")
         kiir.grid(row=2, column=0, padx=10, pady=(5, 10), sticky="ew")
         kiir.grid_columnconfigure((0, 1), weight=1)
         customtkinter.CTkButton(kiir, text="Täna", command=lambda: self.vali(date.today())).grid(row=0, column=0, padx=(0, 5), sticky="ew")
         customtkinter.CTkButton(kiir, text="Eile", command=lambda: self.vali(date.today() - timedelta(days=1))).grid(row=0, column=1, padx=(5, 0), sticky="ew")
 
-        self.joonista()
+        self.joonista()                    # joonistab esimest korda kuu päevad
 
         # Paneme akna nupu alla ja teeme selle modaalseks (kuni suletud, ei saa peaaknaga tegeleda)
-        self.update_idletasks()
+        self.update_idletasks()            # arvutab akna mõõdud enne positsioneerimist
         self.geometry(f"+{nupp.winfo_rootx()}+{nupp.winfo_rooty() + nupp.winfo_height() + 5}")
-        self.transient(parent.winfo_toplevel())
-        self.after(150, self.fookusta)
+        self.transient(parent.winfo_toplevel())   # aken jääb peaakna peale
+        self.after(150, self.fookusta)     # fookus antakse viivitusega, sest aken pole kohe valmis
 
+    # Toob akna ette, annab sellele fookuse ja blokeerib peaakna (grab_set)
     def fookusta(self):
         try:
             self.lift()
             self.focus_force()
             self.grab_set()
         except Exception:
-            pass
+            pass   # kui aken jõuti vahepeal sulgeda, siis ignoreerime vea
 
+    # Liigub kuu võrra edasi (+1) või tagasi (-1), aasta vahetub detsembrist jaanuarini
     def liigu(self, samm):
         self.kuu += samm
         if self.kuu < 1:
@@ -95,10 +131,12 @@ class Kuupäeva_valija(customtkinter.CTkToplevel):
             self.aasta += 1
         self.joonista()
 
+    # Kutsutakse päeva valimisel: annab kuupäeva tagasi (pane_kuupäev) ja sulgeb akna
     def vali(self, päev):
         self.tagasikutse(päev)
         self.destroy()
 
+    # Kustutab vanad päevanupud ja joonistab valitud kuu päevad uuesti
     def joonista(self):
         for widget in self.ruudustik.winfo_children():
             widget.destroy()
@@ -106,26 +144,30 @@ class Kuupäeva_valija(customtkinter.CTkToplevel):
                 "August", "September", "Oktoober", "November", "Detsember"]
         self.kuu_label.configure(text=f"{kuud[self.kuu - 1]} {self.aasta}")
 
+        # Nädalapäevade nimed esimesse ritta
         for veerg, nimi in enumerate(("E", "T", "K", "N", "R", "L", "P")):
             customtkinter.CTkLabel(self.ruudustik, text=nimi, text_color="#021024", width=36).grid(row=0, column=veerg, padx=2, pady=(6, 2))
 
         täna = date.today()
+        # calendar.monthcalendar annab nädalate listi, kus 0 tähendab "see ei ole selle kuu päev"
         for rida, nädal in enumerate(calendar.monthcalendar(self.aasta, self.kuu), start=1):
             for veerg, päev in enumerate(nädal):
                 if päev == 0:
-                    continue
+                    continue   # tühi lahter kuu alguses/lõpus
                 see_päev = date(self.aasta, self.kuu, päev)
+                # Värv: valitud päev sinine, tänane roheline, ülejäänud tumesinised
                 if see_päev == self.valitud:
                     värv = "#3B8ED0"
                 elif see_päev == täna:
                     värv = "#2E7D32"
                 else:
                     värv = "#052659"
+                # p=see_päev on vajalik, et iga nupp jätaks meelde oma päeva (lambda trikk)
                 customtkinter.CTkButton(self.ruudustik, text=str(päev), width=36, height=30,
                                         fg_color=värv, hover_color="#3B8ED0",
                                         command=lambda p=see_päev: self.vali(p)
                                         ).grid(row=rida, column=veerg, padx=2, pady=2)
-
+                
 #-----------------------
 #Pea akna ülesehitus
 #-----------------------
@@ -457,17 +499,21 @@ class Treening_frame(customtkinter.CTkFrame):
         self.viga_label = customtkinter.CTkLabel(self, text="", text_color="red")
         self.viga_label.grid(row=3, column=0, columnspan=6, pady=(0, 10))
 
-        kuupäev_frame = customtkinter.CTkFrame(self, fg_color="transparent", width=100, height=28)
-        kuupäev_frame.grid(row=0, column=0, padx=20, pady=(20, 10), sticky="ew")
+        # Kuupäeva väli: tekstiväli + kalendrinupp kõrvuti ühes raamis
+        kuupäev_frame = customtkinter.CTkFrame(self, fg_color="transparent")
+        kuupäev_frame.grid(row=0, column=0, padx=(20, 0), pady=(20, 10), sticky="nsew")
         kuupäev_frame.grid_columnconfigure(0, weight=1)
         kuupäev_frame.grid_rowconfigure(0, weight=1)
 
-        
-        # Tekitab tekstiväljad
-        self.kuupäev_entry = customtkinter.CTkEntry(self, placeholder_text="Kuupäev")
+        # Tekitab tekstiväljad (NB! master on kuupäev_frame, mitte self)
+        self.kuupäev_entry = customtkinter.CTkEntry(kuupäev_frame, placeholder_text="Kuupäev")
         self.kuupäev_entry.insert(0, datetime.today().strftime('%Y-%m-%d'))
-        self.kuupäev_entry.grid(row=0, column=0, padx=20, pady=(20, 10), sticky="nsew")
+        self.kuupäev_entry.grid(row=0, column=0, sticky="nsew")
+        self.kuupäev_entry.bind("<Double-Button-1>", lambda e: self.ava_kalender())
 
+        # Nupp, mis avab Kuupäeva_valija akna
+        self.kalender_nupp = customtkinter.CTkButton(kuupäev_frame, text="📅", width=30, command=self.ava_kalender)
+        self.kalender_nupp.grid(row=0, column=1, padx=(4, 0), sticky="nsew")
         self.harjutus_entry = customtkinter.CTkComboBox(self, values=treening.anna_harjutuste_nimed())
         self.harjutus_entry.set("")
         self.harjutus_entry.grid(row=0, column=1, padx=20, pady=(20, 10), sticky="nsew")
@@ -549,9 +595,11 @@ class Treening_frame(customtkinter.CTkFrame):
         self.kuupäev_entry.delete(0, "end")
         self.kuupäev_entry.insert(0, tänane_tekst())
 
+    # Avab kalendriakna kuupäeva välja alla; valitud päev antakse edasi meetodile pane_kuupäev
     def ava_kalender(self):
-        Kuupäeva_valija(self, self.kuupäev_entry.get(), self.kalender_nupp, self.pane_kuupäev)
+        Kuupäeva_valija(self, self.kuupäev_entry.get(), self.kuupäev_entry, self.pane_kuupäev)
 
+    # Kutsutakse kalendrist: kirjutab valitud kuupäeva väljale kujul PP.KK.AAAA
     def pane_kuupäev(self, päev):
         self.kuupäev_entry.delete(0, "end")
         self.kuupäev_entry.insert(0, päev.strftime("%d.%m.%Y"))

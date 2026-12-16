@@ -1,3 +1,12 @@
+"""Treeningute äriloogika ja sisestatud andmete valideerimine.
+
+Autor: Taavi
+
+Treeningud laaditakse programmi käivitamisel SQLite-andmebaasist. Enne uue
+treeningu salvestamist kontrollitakse kuupäeva ning arvuliste väljade väärtusi.
+"""
+
+
 # "import" toob kasutusele teise faili või teegi. Siin võtame teegist datetime
 # ainult ühe asja: klassi datetime, millega saab kuupäevi kontrollida.
 from datetime import datetime, date, timedelta
@@ -6,15 +15,16 @@ import andmebaas
 
 
 
-# ------------------------------------------------------------------
+# -----------------------------------------------------------------
 # ANDMED
-# ------------------------------------------------------------------
+# -----------------------------------------------------------------
 
 # Siin on kõik treeningud. See on list ehk nimekiri: [treening1, treening2, ...]
 # Iga treening on sõnastik (dict) ehk "vorm", kus igal väljal on nimi, näiteks:
 # {"kuupaev": "2026-11-07", "harjutus": "Squat", "raskus": 60.0,
 #  "kordused": 5, "seeriad": 3, "kommentaar": ""}
 # Sõnastikust väärtuse küsimiseks kirjutame nime nurksulgudes: treening["raskus"]
+# Treeningute töökoopia; iga lisamine ja kustutamine uuendab ka andmebaasi.
 treeningute_list = andmebaas.lae_treeningud()
 
 
@@ -33,6 +43,7 @@ def anna_kuupäev(treening):
 
 
 def loe_kuupäev(tekst):
+    """Teisendab kasutaja kuupäevateksti ISO-kujule või tagastab None."""
     tekst = tekst.strip().lower()
     täna = date.today()
 
