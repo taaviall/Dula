@@ -583,6 +583,8 @@ class Ajalugu_frame(customtkinter.CTkScrollableFrame): # CTkScrollableFrame Lisa
     def add_checkbox(self, value): # Tekitab checkboxi, mis kuvab sisseantud sõnastikku ilusalt, kutsudes iga elemendi eraldi välja
         tekst = (f"{value['kuupäev']}  {value['harjutus']}  "
                  f"{value['raskus']} kg  {value['kordused']}x{value['seeriad']}")
+        if value["kommentaar"]:
+            tekst += f" - {value["kommentaar"]}"
         checkbox = customtkinter.CTkCheckBox(self, text=tekst)
         checkbox.grid(row=len(self.checkboxes), column=0, padx=10, pady=(10, 0), sticky="w") 
         self.checkboxes.append(checkbox) # Lisab loendisse
