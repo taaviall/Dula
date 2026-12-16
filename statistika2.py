@@ -41,7 +41,7 @@ def näita_raskuse_graafikut(ax, harjutus):
     for päev in kuupäevad:
         raskused.append(suurimad_raskused[päev])
 
-    ax.plot(kuupäevad, raskused, marker="o", color="green")
+    ax.plot(kuupäevad, raskused, marker="o", color="#4CAF7A")
     ax.set_title("Raskuse areng harjutusel: " + harjutus)
     ax.set_xlabel("Kuupäev")
     ax.set_ylabel("Suurim raskus (kg)")
@@ -72,7 +72,7 @@ def näita_nädalate_graafikut(ax):
     for nädal in nädalad:
         arvud.append(len(nädala_päevad[nädal]))
 
-    ax.bar(nädalad, arvud, color="green")
+    ax.bar(nädalad, arvud, color="#4CAF7A")
     ax.set_title("Treeningupäevade arv nädalate kaupa")
     ax.set_xlabel("Nädal")
     ax.set_ylabel("Treeningupäevade arv")
@@ -102,7 +102,7 @@ def näita_harjumuste_graafikut(ax):
         nimed.append(nimi)
         protsendid.append(loendur / 30 * 100)  # täidetud päevi / 30 päeva * 100
 
-    ax.barh(nimed, protsendid, color="green")  # barh = rõhtsad tulbad
+    ax.barh(nimed, protsendid, color="#4CAF7A")  # barh = rõhtsad tulbad
     ax.set_title("Harjumuste täitmine viimase 30 päeva jooksul")
     ax.set_xlabel("Täidetud protsent")
     ax.set_xlim(0, 100)  # x-telg 0-100%
@@ -132,7 +132,7 @@ def näita_üldise_arengu_graafikut(ax):
     for nädal in nädalad:
         mahud.append(nädala_summad[nädal])
 
-    ax.plot(nädalad, mahud, marker="o", color="green")
+    ax.plot(nädalad, mahud, marker="o", color="#4CAF7A")
     ax.set_title("Kogu tõstetud raskus nädalate kaupa")
     ax.set_xlabel("Nädal")
     ax.set_ylabel("Raskus x kordused x seeriad (kg)")

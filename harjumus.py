@@ -30,8 +30,9 @@ def lisa_harjumus(nimi):
         return "Palun sisesta harjumuse nimi."
 
     # "in" kontrollib, kas nimi on juba listis. Kahte sama nimega harjumust ei lase.
-    if nimi in harjumuste_list:
-        return "Selline harjumus on juba olemas."
+    for harjumus in harjumuste_list:
+        if nimi.lower() == harjumus.lower():
+            return "Selline harjumus on juba olemas."
 
     harjumuste_list.append(nimi)
     andmebaas.lisa_harjumus(nimi)
