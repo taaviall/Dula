@@ -458,46 +458,46 @@ class Harjumused_ülevaade_frame(customtkinter.CTkFrame):
         Valiku "kõik harjumused" puhul on päev roheline - kõik on tehtud,
         kollane - osa on tehtud, ja punane - ühtegi pole tehtud.
         """
-         # Loob kaheastmelise listi selle aasta selle kuu nädalate ja nende päevadega stiilis [[0, 0, 1, 2, 3, 4, 5][6, 7, 8, 9, 10, 11, 12]], kui päev on 0, siis see ei ole selle kuu päev
-         nädalad = calendar.monthcalendar(int(self.aasta), int(self.kuu))
-         
-         # Puhastab akna vanadest widgetitest
-         for label in self.päeva_labelid:
-             label.destroy()
-         self.päeva_labelid.clear()
-         
-         # tekitab uued widgetid, salvestab rea ja veeru eraldi, et saaks seda positsioneerida
-         #Kontrollib kas päev on selle kuu "nädalad" listis
-         for rida, nädal in enumerate(nädalad, start=1):
-             for veerg, päev in enumerate(nädal, start=0):
-                 if päev != 0: 
-                     # tekitab widgetid ilma .grid()-ita
-                     kuupäev = f"{int(self.aasta)}-{int(self.kuu):02d}-{päev:02d}"
-                     valik = self.harjumus_valik.get()
-                     lisa = {}   # lisaseaded labelile (nt tekstivärv)
+        # Loob kaheastmelise listi selle aasta selle kuu nädalate ja nende päevadega stiilis [[0, 0, 1, 2, 3, 4, 5][6, 7, 8, 9, 10, 11, 12]], kui päev on 0, siis see ei ole selle kuu päev
+        nädalad = calendar.monthcalendar(int(self.aasta), int(self.kuu))
+        
+        # Puhastab akna vanadest widgetitest
+        for label in self.päeva_labelid:
+            label.destroy()
+        self.päeva_labelid.clear()
+        
+        # tekitab uued widgetid, salvestab rea ja veeru eraldi, et saaks seda positsioneerida
+        #Kontrollib kas päev on selle kuu "nädalad" listis
+        for rida, nädal in enumerate(nädalad, start=1):
+            for veerg, päev in enumerate(nädal, start=0):
+                if päev != 0: 
+                    # tekitab widgetid ilma .grid()-ita
+                    kuupäev = f"{int(self.aasta)}-{int(self.kuu):02d}-{päev:02d}"
+                    valik = self.harjumus_valik.get()
+                    lisa = {}   # lisaseaded labelile (nt tekstivärv)
 
-                     if valik == KÕIK_HARJUMUSED:
-                         # Kõik harjumused korraga: roheline = kõik tehtud, kollane = osa tehtud, punane = ühtegi pole
-                         kõik = harjumus.anna_harjumused()
-                         tehtud = sum(1 for h in kõik if harjumus.kas_täidetud(h, kuupäev))
-                         if kõik and tehtud == len(kõik):
-                             värv = "#2E7D32"
-                         elif tehtud > 0:
-                             värv = "#D4A72C"
-                             lisa["text_color"] = "#021024"   # tume tekst, et kollasel loetav oleks
-                         else:
-                             värv = "#B5524F"
-                     else:
-                         # Üks harjumus: roheline = tehtud, punane = tegemata
-                         värv = "#2E7D32" if harjumus.kas_täidetud(valik, kuupäev) else "#B5524F"
+                    if valik == KÕIK_HARJUMUSED:
+                        # Kõik harjumused korraga: roheline = kõik tehtud, kollane = osa tehtud, punane = ühtegi pole
+                        kõik = harjumus.anna_harjumused()
+                        tehtud = sum(1 for h in kõik if harjumus.kas_täidetud(h, kuupäev))
+                        if kõik and tehtud == len(kõik):
+                            värv = "#2E7D32"
+                        elif tehtud > 0:
+                            värv = "#D4A72C"
+                            lisa["text_color"] = "#021024"   # tume tekst, et kollasel loetav oleks
+                        else:
+                            värv = "#B5524F"
+                    else:
+                        # Üks harjumus: roheline = tehtud, punane = tegemata
+                        värv = "#2E7D32" if harjumus.kas_täidetud(valik, kuupäev) else "#B5524F"
 
-                     uus_label = customtkinter.CTkLabel(self.kaart, text=str(päev), fg_color=värv, **lisa)
-                         
-                     #Tekitab widgetitile .grid()-i
-                     uus_label.grid(row=rida, column=veerg, sticky="nsew", padx=2, pady=2)
-                     
-                     # Salvestab widgetid listi, et saaks hiljem muuta või kustutada
-                     self.päeva_labelid.append(uus_label)
+                    uus_label = customtkinter.CTkLabel(self.kaart, text=str(päev), fg_color=värv, **lisa)
+                        
+                    #Tekitab widgetitile .grid()-i
+                    uus_label.grid(row=rida, column=veerg, sticky="nsew", padx=2, pady=2)
+                    
+                    # Salvestab widgetid listi, et saaks hiljem muuta või kustutada
+                    self.päeva_labelid.append(uus_label)
                         
     # Kutsutakse välja kui dropdown menüüs uus valik tehakse
     def muuda_harjumus(self, valik):
